@@ -19,6 +19,7 @@ import type { ReactNode } from "react";
 import { CodeBlock } from "./components/CodeBlock";
 import { Heading } from "./components/Heading";
 import { MarkdownTable } from "./components/MarkdownTable";
+import { TaskList } from "./components/TaskList";
 
 function renderChildren(
   node: { children?: Node[] },
@@ -100,6 +101,9 @@ export function renderAst(node: Node): ReactNode {
           {renderChildren(node as Blockquote, "bq")}
         </blockquote>
       );
+
+    case "list":
+      return <TaskList node={node as ListNode} />;
 
     case "listItem":
       return <li>{renderChildren(node as ListNode, "li")}</li>;
