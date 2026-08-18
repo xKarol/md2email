@@ -29,10 +29,21 @@ export async function renderMarkdown(
     prettyOutput = true,
   } = options;
 
+  const mergedStyles: MarkdownStyles = {
+    image: {
+      display: "block",
+      width: "100%",
+      height: "auto",
+      objectFit: "contain",
+      borderRadius: "10px",
+    },
+    ...styles,
+  };
+
   const rawHtml = await render(
     <EmailWrapper preview={preview}>
       <Markdown
-        markdownCustomStyles={styles}
+        markdownCustomStyles={mergedStyles}
         markdownContainerStyles={containerStyles}
       >
         {markdownContent}
