@@ -15,28 +15,8 @@ const SSE_SCRIPT = `
 </script>
 `;
 
-function buildHTML(title: string, body: string): string {
-  return `<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>${title}</title>
-  <style>
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      max-width: 800px;
-      margin: 0 auto;
-      padding: 2rem;
-      background: #fff;
-      color: #333;
-    }
-  </style>
-  ${SSE_SCRIPT}
-</head>
-<body>
-  ${body}
-</body>
-</html>`;
+function injectScript(html: string): string {
+  return html.replace("</head>", `${SSE_SCRIPT}</head>`);
 }
 
 let clients: ((data: string) => void)[] = [];
@@ -68,7 +48,7 @@ const server = createServer(async (req, res) => {
         "Content-Type": "text/html",
         "Cache-Control": "no-cache, no-store, must-revalidate",
       });
-      res.end(buildHTML("email", body));
+      res.end(injectScript(body));
     } catch {
       res.writeHead(404, { "Content-Type": "text/plain" });
       res.end("Not found");
@@ -89,7 +69,7 @@ const server = createServer(async (req, res) => {
       "Content-Type": "text/html",
       "Cache-Control": "no-cache, no-store, must-revalidate",
     });
-    res.end(buildHTML(slug, body));
+    res.end(injectScript(body));
   } catch {
     res.writeHead(404, { "Content-Type": "text/plain" });
     res.end("Not found");
