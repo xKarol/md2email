@@ -2,6 +2,9 @@
   "name": "md2email",
   "version": "0.1.0",
   "type": "module",
+  "bin": {
+    "md2email": "./dist/index.js"
+  },
   "scripts": {
     "build": "bun build src/cli/index.ts --outdir dist --target bun",
     "lint": "biome lint .",
