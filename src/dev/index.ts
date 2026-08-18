@@ -1,3 +1,4 @@
+import { watch } from "node:fs";
 import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { renderMarkdown } from "~/core/render-markdown";
@@ -89,7 +90,7 @@ const server = createServer(async (req, res) => {
   }
 });
 
-Bun.watch(EXAMPLES_DIR, () => {
+watch(EXAMPLES_DIR, { recursive: true }, () => {
   for (const write of clients) {
     write("data: reload\n\n");
   }
