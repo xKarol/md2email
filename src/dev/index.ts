@@ -9,7 +9,9 @@ const EXAMPLES_DIR = resolve(import.meta.dir, "../../examples");
 const SSE_SCRIPT = `
 <script>
   const evtSource = new EventSource("/events");
-  evtSource.onmessage = () => location.reload();
+  evtSource.onmessage = (e) => {
+    if (e.data === "reload") location.reload();
+  };
 </script>
 `;
 
@@ -56,7 +58,7 @@ function buildIndex(files: string[]): string {
   );
 }
 
-let clients: ReturnType<typeof createServer>["emit"][] = [];
+let clients: ((data: string) => void)[] = [];
 
 const server = createServer(async (req, res) => {
   if (req.url === "/events") {
@@ -66,9 +68,10 @@ const server = createServer(async (req, res) => {
       Connection: "keep-alive",
     });
     res.write("data: connected\n\n");
-    clients.push(res.write.bind(res));
+    const write = res.write.bind(res);
+    clients.push(write);
     req.on("close", () => {
-      clients = clients.filter((c) => c !== res.write.bind(res));
+      clients = clients.filter((c) => c !== write);
     });
     return;
   }
