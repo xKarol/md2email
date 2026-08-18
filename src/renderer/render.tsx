@@ -1,6 +1,7 @@
 import { Img, Link } from "@react-email/components";
 import type {
   Blockquote,
+  Code,
   Delete,
   Emphasis,
   Heading as HeadingType,
@@ -14,6 +15,7 @@ import type {
   Text,
 } from "mdast";
 import type { ReactNode } from "react";
+import { CodeBlock } from "./components/CodeBlock";
 import { Heading } from "./components/Heading";
 
 function renderChildren(
@@ -99,6 +101,9 @@ export function renderAst(node: Node): ReactNode {
 
     case "listItem":
       return <li>{renderChildren(node as ListNode, "li")}</li>;
+
+    case "code":
+      return <CodeBlock node={node as Code} />;
 
     default:
       console.error(`Unsupported node type: ${node.type}`);
