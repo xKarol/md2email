@@ -12,17 +12,17 @@ Usage:
   cat file.md | md2email --stdin [options]
 
 Options:
+  -i, --input      Input file path
+  -o, --output     Output file path (default: stdout)
+  --stdin          Read from stdin (default when no file)
+  --no-pretty      Disable HTML formatting
   -h, --help       Show this help
   -v, --version    Show version
-  -o, --output     Output file path (default: stdout)
-  --no-pretty      Disable HTML formatting
-  --stdin          Read from stdin (default when no file)
 
 Examples:
   md2email email.md
-  md2email -o output.html email.md
+  md2email --input=email.md --output=output.html
   cat email.md | md2email --stdin
-  md2email --stdin < email.md
 `;
 
 async function main() {
@@ -46,8 +46,8 @@ async function main() {
       chunks.push(chunk);
     }
     markdown = Buffer.concat(chunks).toString("utf-8");
-  } else if (args.file) {
-    markdown = readFileSync(args.file, "utf-8");
+  } else if (args.input) {
+    markdown = readFileSync(args.input, "utf-8");
   } else {
     console.error("Error: No input provided. Use --help for usage.");
     process.exit(1);

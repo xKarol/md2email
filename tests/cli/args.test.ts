@@ -6,13 +6,41 @@ function fakeArgv(...args: string[]): string[] {
 }
 
 describe("parseArgs", () => {
-  test("parses file argument", () => {
+  test("parses positional file argument", () => {
     const args = parseArgs(fakeArgv("email.md"));
-    expect(args.file).toBe("email.md");
+    expect(args.input).toBe("email.md");
+    expect(args.stdin).toBe(false);
+  });
+
+  test("parses --input flag", () => {
+    const args = parseArgs(fakeArgv("--input", "email.md"));
+    expect(args.input).toBe("email.md");
+    expect(args.stdin).toBe(false);
+  });
+
+  test("parses --input=value flag", () => {
+    const args = parseArgs(fakeArgv("--input=email.md"));
+    expect(args.input).toBe("email.md");
+    expect(args.stdin).toBe(false);
+  });
+
+  test("parses -i shorthand", () => {
+    const args = parseArgs(fakeArgv("-i", "email.md"));
+    expect(args.input).toBe("email.md");
     expect(args.stdin).toBe(false);
   });
 
   test("parses --output flag", () => {
+    const args = parseArgs(fakeArgv("--output", "out.html", "email.md"));
+    expect(args.output).toBe("out.html");
+  });
+
+  test("parses --output=value flag", () => {
+    const args = parseArgs(fakeArgv("--output=out.html", "email.md"));
+    expect(args.output).toBe("out.html");
+  });
+
+  test("parses -o shorthand", () => {
     const args = parseArgs(fakeArgv("-o", "out.html", "email.md"));
     expect(args.output).toBe("out.html");
   });
@@ -45,10 +73,20 @@ describe("parseArgs", () => {
 
   test("parses combined flags", () => {
     const args = parseArgs(
-      fakeArgv("--no-pretty", "-o", "out.html", "input.md"),
+      fakeArgv("--no-pretty", "-o", "out.html", "-i", "input.md"),
     );
     expect(args.pretty).toBe(false);
     expect(args.output).toBe("out.html");
-    expect(args.file).toBe("input.md");
+    expect(args.input).toBe("input.md");
+    expect(args.stdin).toBe(false);
+  });
+
+  test("parses combined flags with = syntax", () => {
+    const args = parseArgs(
+      fakeArgv("--input=email.md", "--output=out.html", "--no-pretty"),
+    );
+    expect(args.input).toBe("email.md");
+    expect(args.output).toBe("out.html");
+    expect(args.pretty).toBe(false);
   });
 });
