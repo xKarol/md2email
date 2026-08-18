@@ -21,7 +21,7 @@ describe("parseMarkdown", () => {
 
   test("parses bold and italic", () => {
     const ast = parseMarkdown("**bold** and *italic*");
-    const para = ast.children[0];
+    const para = ast.children[0] as { children: Array<{ type: string }> };
     expect(para.children).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ type: "strong" }),
@@ -85,7 +85,9 @@ describe("parseMarkdown", () => {
 
   test("parses link", () => {
     const ast = parseMarkdown("[text](https://example.com)");
-    const para = ast.children[0];
+    const para = ast.children[0] as {
+      children: Array<{ type: string; url: string }>;
+    };
     expect(para.children[0]).toMatchObject({
       type: "link",
       url: "https://example.com",
@@ -94,7 +96,10 @@ describe("parseMarkdown", () => {
 
   test("parses image", () => {
     const ast = parseMarkdown("![alt](https://example.com/img.png)");
-    expect(ast.children[0].children[0]).toMatchObject({
+    const para = ast.children[0] as {
+      children: Array<{ type: string; url: string; alt: string }>;
+    };
+    expect(para.children[0]).toMatchObject({
       type: "image",
       url: "https://example.com/img.png",
       alt: "alt",
