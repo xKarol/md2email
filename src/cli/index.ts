@@ -40,14 +40,18 @@ async function main() {
 
   let markdown: string;
 
-  if (args.stdin) {
+  if (args.input) {
+    markdown = readFileSync(args.input, "utf-8");
+  } else if (args.stdin) {
+    if (process.stdin.isTTY) {
+      console.error("Error: No input provided. Use --help for usage.");
+      process.exit(1);
+    }
     const chunks: Buffer[] = [];
     for await (const chunk of process.stdin) {
       chunks.push(chunk);
     }
     markdown = Buffer.concat(chunks).toString("utf-8");
-  } else if (args.input) {
-    markdown = readFileSync(args.input, "utf-8");
   } else {
     console.error("Error: No input provided. Use --help for usage.");
     process.exit(1);
