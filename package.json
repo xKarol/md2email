@@ -24,10 +24,12 @@
     "typescript": "^5"
   },
   "dependencies": {
+    "@react-email/components": "^1.0.12",
     "@react-email/render": "^2.1.0",
     "cac": "^7.0.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
+    "remark": "^15.0.1",
     "remark-gfm": "^4.0.1",
     "remark-parse": "^11.0.0",
     "unified": "^11.0.5"
