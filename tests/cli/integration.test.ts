@@ -59,7 +59,7 @@ describe("CLI integration", () => {
   test("--version shows version", async () => {
     const { stdout, exitCode } = await runCli("--version");
     expect(exitCode).toBe(0);
-    expect(stdout.trim()).toMatch(/^\d+\.\d+\.\d+$/);
+    expect(stdout.trim()).toMatch(/md2email\/\d+\.\d+\.\d+/);
   });
 
   test("exits with error for non-existent file", async () => {
