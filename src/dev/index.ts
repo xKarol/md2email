@@ -1,4 +1,3 @@
-import { readdirSync, readFileSync, watch } from "node:fs";
 import { createServer } from "node:http";
 import { resolve } from "node:path";
 import { renderMarkdown } from "~/core/render-markdown";
@@ -14,10 +13,6 @@ const SSE_SCRIPT = `
   };
 </script>
 `;
-
-function getExampleFiles(): string[] {
-  return readdirSync(EXAMPLES_DIR).filter((f) => f.endsWith(".md"));
-}
 
 function buildHTML(title: string, body: string): string {
   return `<!DOCTYPE html>
@@ -43,21 +38,6 @@ function buildHTML(title: string, body: string): string {
 </html>`;
 }
 
-function buildIndex(files: string[]): string {
-  const links = files
-    .map((f) => `<li><a href="/${f.replace(".md", "")}">${f}</a></li>`)
-    .join("\n    ");
-  return buildHTML(
-    "md2email dev",
-    `
-    <h1>md2email examples</h1>
-    <ul>
-    ${links}
-    </ul>
-  `,
-  );
-}
-
 let clients: ((data: string) => void)[] = [];
 
 const server = createServer(async (req, res) => {
@@ -77,9 +57,18 @@ const server = createServer(async (req, res) => {
   }
 
   if (req.url === "/") {
-    const files = getExampleFiles();
-    res.writeHead(200, { "Content-Type": "text/html" });
-    res.end(buildIndex(files));
+    try {
+      const md = await Bun.file(resolve(EXAMPLES_DIR, "email.md")).text();
+      const { html: body } = await renderMarkdown({
+        markdownContent: md,
+        prettyOutput: true,
+      });
+      res.writeHead(200, { "Content-Type": "text/html" });
+      res.end(buildHTML("email", body));
+    } catch {
+      res.writeHead(404, { "Content-Type": "text/plain" });
+      res.end("Not found");
+    }
     return;
   }
 
@@ -87,7 +76,7 @@ const server = createServer(async (req, res) => {
   const mdFile = resolve(EXAMPLES_DIR, `${slug}.md`);
 
   try {
-    const md = readFileSync(mdFile, "utf-8");
+    const md = await Bun.file(mdFile).text();
     const { html: body } = await renderMarkdown({
       markdownContent: md,
       prettyOutput: true,
@@ -100,7 +89,7 @@ const server = createServer(async (req, res) => {
   }
 });
 
-watch(EXAMPLES_DIR, { recursive: true }, () => {
+Bun.watch(EXAMPLES_DIR, () => {
   for (const write of clients) {
     write("data: reload\n\n");
   }
