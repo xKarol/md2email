@@ -12,6 +12,7 @@ cli
   .option("-o, --output <path>", "Output file path (default: stdout)")
   .option("--stdin", "Read from stdin")
   .option("--no-pretty", "Disable HTML formatting")
+  .option("--json", "Output as JSON")
   .action(async (file, options) => {
     const input = options.input ?? file;
     const pretty = options.pretty ?? true;
@@ -41,11 +42,13 @@ cli
       prettyOutput: pretty,
     });
 
+    const output = options.json ? JSON.stringify({ html }) : html;
+
     if (options.output) {
       const { writeFileSync } = await import("node:fs");
-      writeFileSync(options.output, html, "utf-8");
+      writeFileSync(options.output, output, "utf-8");
     } else {
-      process.stdout.write(html);
+      process.stdout.write(output);
     }
   });
 
