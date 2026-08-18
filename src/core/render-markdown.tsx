@@ -1,20 +1,20 @@
 import { Body, Container, Head, Html, Markdown } from "@react-email/components";
 import { pretty, render } from "@react-email/render";
 
-interface MarkdownStyles {
+type MarkdownStyles = {
   [key: string]: React.CSSProperties;
-}
+};
 
-export interface RenderMarkdownOptions {
+export type RenderMarkdownOptions = {
   markdownContent: string;
   styles?: MarkdownStyles;
   containerStyles?: React.CSSProperties;
   prettyOutput?: boolean;
-}
+};
 
-export interface RenderMarkdownResult {
+export type RenderMarkdownResult = {
   html: string;
-}
+};
 
 export async function renderMarkdown(
   options: RenderMarkdownOptions,
