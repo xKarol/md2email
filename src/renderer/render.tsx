@@ -12,11 +12,13 @@ import type {
   Paragraph,
   Root,
   Strong,
+  Table,
   Text,
 } from "mdast";
 import type { ReactNode } from "react";
 import { CodeBlock } from "./components/CodeBlock";
 import { Heading } from "./components/Heading";
+import { MarkdownTable } from "./components/MarkdownTable";
 
 function renderChildren(
   node: { children?: Node[] },
@@ -104,6 +106,9 @@ export function renderAst(node: Node): ReactNode {
 
     case "code":
       return <CodeBlock node={node as Code} />;
+
+    case "table":
+      return <MarkdownTable node={node as Table} />;
 
     default:
       console.error(`Unsupported node type: ${node.type}`);
