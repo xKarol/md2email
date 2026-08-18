@@ -100,4 +100,17 @@ describe("CLI integration", () => {
     const { stdout: ugly } = await runCli("--no-pretty", "examples/email.md");
     expect(pretty.length).toBeGreaterThanOrEqual(ugly.length);
   });
+
+  test("--json outputs JSON with html field", async () => {
+    const { stdout, exitCode } = await runCli("--json", "examples/email.md");
+    expect(exitCode).toBe(0);
+    const parsed = JSON.parse(stdout);
+    expect(parsed.html).toContain("<!DOCTYPE html");
+  });
+
+  test("handles empty markdown file", async () => {
+    const { stdout, exitCode } = await runCli("examples/empty.md");
+    expect(exitCode).toBe(0);
+    expect(stdout).toContain("<!DOCTYPE html");
+  });
 });

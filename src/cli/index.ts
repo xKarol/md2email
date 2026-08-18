@@ -31,11 +31,6 @@ cli
       process.exit(1);
     }
 
-    if (!markdown.trim()) {
-      console.error("Error: Empty input.");
-      process.exit(1);
-    }
-
     const { html } = await renderMarkdown({
       markdownContent: markdown,
       prettyOutput: pretty,
