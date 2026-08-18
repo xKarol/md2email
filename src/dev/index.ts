@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, watch } from "node:fs";
 import { createServer } from "node:http";
 import { resolve } from "node:path";
-import { renderMarkdown } from "../core/render-markdown";
+import { renderMarkdown } from "~/core/render-markdown";
 
 const PORT = 3000;
 const EXAMPLES_DIR = resolve(import.meta.dir, "../../examples");

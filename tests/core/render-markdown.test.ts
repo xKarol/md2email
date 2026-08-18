@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { renderMarkdown } from "../../src/core/render-markdown";
+import { renderMarkdown } from "~/core/render-markdown";
 
 describe("renderMarkdown", () => {
   test("renders simple heading", async () => {

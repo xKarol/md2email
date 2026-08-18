@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import cac from "cac";
+import { renderMarkdown } from "~/core/render-markdown";
 import pkg from "../../package.json" with { type: "json" };
-import { renderMarkdown } from "../core/render-markdown";
 
 const cli = cac("md2email");
 
