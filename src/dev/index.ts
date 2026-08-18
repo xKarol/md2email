@@ -64,7 +64,10 @@ const server = createServer(async (req, res) => {
         markdownContent: md,
         prettyOutput: true,
       });
-      res.writeHead(200, { "Content-Type": "text/html" });
+      res.writeHead(200, {
+        "Content-Type": "text/html",
+        "Cache-Control": "no-cache, no-store, must-revalidate",
+      });
       res.end(buildHTML("email", body));
     } catch {
       res.writeHead(404, { "Content-Type": "text/plain" });
@@ -82,7 +85,10 @@ const server = createServer(async (req, res) => {
       markdownContent: md,
       prettyOutput: true,
     });
-    res.writeHead(200, { "Content-Type": "text/html" });
+    res.writeHead(200, {
+      "Content-Type": "text/html",
+      "Cache-Control": "no-cache, no-store, must-revalidate",
+    });
     res.end(buildHTML(slug, body));
   } catch {
     res.writeHead(404, { "Content-Type": "text/plain" });
