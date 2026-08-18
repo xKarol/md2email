@@ -6,6 +6,7 @@
     "md2email": "./dist/index.js"
   },
   "scripts": {
+    "md2email": "bun run src/cli/index.ts",
     "build": "bun build src/cli/index.ts --outdir dist --target bun",
     "lint": "biome lint .",
     "format": "biome format .",
