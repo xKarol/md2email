@@ -9,6 +9,7 @@ type MarkdownStyles = {
 export type RenderMarkdownOptions = {
   markdownContent: string;
   preview?: string;
+  lang?: string;
   styles?: MarkdownStyles;
   containerStyles?: React.CSSProperties;
   prettyOutput?: boolean;
@@ -24,6 +25,7 @@ export async function renderMarkdown(
   const {
     markdownContent,
     preview,
+    lang,
     styles = {},
     containerStyles = {},
     prettyOutput = true,
@@ -41,7 +43,7 @@ export async function renderMarkdown(
   };
 
   const rawHtml = await render(
-    <EmailWrapper preview={preview}>
+    <EmailWrapper preview={preview} lang={lang}>
       <Markdown
         markdownCustomStyles={mergedStyles}
         markdownContainerStyles={containerStyles}

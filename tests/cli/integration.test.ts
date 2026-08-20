@@ -131,6 +131,18 @@ describe("CLI integration", () => {
     expect(parsed.html).toContain("Preview in JSON");
   });
 
+  test("--lang sets HTML lang attribute", async () => {
+    const { stdout, exitCode } = await runCli("--lang", "pl", "examples/email.md");
+    expect(exitCode).toBe(0);
+    expect(stdout).toContain('lang="pl"');
+  });
+
+  test("--lang defaults to no lang attribute", async () => {
+    const { stdout, exitCode } = await runCli("examples/email.md");
+    expect(exitCode).toBe(0);
+    expect(stdout).toContain("<!DOCTYPE html");
+  });
+
   test("handles empty markdown file", async () => {
     const { stdout, exitCode } = await runCli("examples/empty.md");
     expect(exitCode).toBe(0);

@@ -13,6 +13,7 @@ cli
   .option("--no-pretty", "Disable HTML formatting")
   .option("--json", "Output as JSON")
   .option("--preview <text>", "Email preview text")
+  .option("--lang <code>", "HTML lang attribute (e.g. pl, en, de)")
   .action(async (file, options) => {
     const input = options.input ?? file;
     const pretty = options.pretty ?? true;
@@ -36,6 +37,7 @@ cli
       markdownContent: markdown,
       prettyOutput: pretty,
       preview: options.preview,
+      lang: options.lang,
     });
 
     const output = options.json ? JSON.stringify({ html }) : html;
