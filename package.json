@@ -2,13 +2,24 @@
   "name": "md2email",
   "version": "0.1.0",
   "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "bin": {
-    "md2email": "./dist/index.js"
+    "md2email": "./dist/cli.js"
   },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "md2email": "bun run src/cli/index.ts",
     "dev": "bun run --watch src/dev/index.ts",
-    "build": "bun build src/cli/index.ts --outdir dist --target bun",
+    "build": "rm -rf dist && bun build src/index.ts --outdir dist --target node && bun build src/cli/index.ts --outfile dist/cli.js --target node && bunx tsc -p tsconfig.build.json",
     "lint": "biome lint .",
     "format": "biome format .",
     "format:fix": "biome format --write .",
@@ -16,6 +27,7 @@
     "check:fix": "biome check --write .",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
+    "prepack": "bun run build",
     "prepare": "lefthook install"
   },
   "devDependencies": {
