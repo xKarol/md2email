@@ -108,6 +108,29 @@ describe("CLI integration", () => {
     expect(parsed.html).toContain("<!DOCTYPE html");
   });
 
+  test("--preview adds preview text to HTML", async () => {
+    const { stdout, exitCode } = await runCli(
+      "--preview",
+      "Test preview text",
+      "examples/email.md",
+    );
+    expect(exitCode).toBe(0);
+    expect(stdout).toContain("Test preview text");
+    expect(stdout).toContain("<!DOCTYPE html");
+  });
+
+  test("--preview works with --json", async () => {
+    const { stdout, exitCode } = await runCli(
+      "--json",
+      "--preview",
+      "Preview in JSON",
+      "examples/email.md",
+    );
+    expect(exitCode).toBe(0);
+    const parsed = JSON.parse(stdout);
+    expect(parsed.html).toContain("Preview in JSON");
+  });
+
   test("handles empty markdown file", async () => {
     const { stdout, exitCode } = await runCli("examples/empty.md");
     expect(exitCode).toBe(0);

@@ -12,6 +12,7 @@ cli
   .option("--stdin", "Read from stdin")
   .option("--no-pretty", "Disable HTML formatting")
   .option("--json", "Output as JSON")
+  .option("--preview <text>", "Email preview text")
   .action(async (file, options) => {
     const input = options.input ?? file;
     const pretty = options.pretty ?? true;
@@ -34,6 +35,7 @@ cli
     const { html } = await renderMarkdown({
       markdownContent: markdown,
       prettyOutput: pretty,
+      preview: options.preview,
     });
 
     const output = options.json ? JSON.stringify({ html }) : html;
