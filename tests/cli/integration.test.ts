@@ -148,4 +148,37 @@ describe("CLI integration", () => {
     expect(exitCode).toBe(0);
     expect(stdout).toContain("<!DOCTYPE html");
   });
+
+  test("warns on empty markdown file", async () => {
+    const { stderr, exitCode } = await runCli("examples/empty.md");
+    expect(exitCode).toBe(0);
+    expect(stderr).toContain("Warning: Input is empty");
+  });
+
+  test("warns on empty stdin", async () => {
+    const proc = execFile("bun", ["run", CLI_PATH, "--stdin"], {
+      maxBuffer: 1024 * 1024,
+    });
+
+    proc.stdin?.end();
+
+    const result = await new Promise<{ stdout: string; stderr: string }>(
+      (resolve) => {
+        let stdout = "";
+        let stderr = "";
+        proc.stdout?.on("data", (chunk: Buffer) => {
+          stdout += chunk.toString("utf-8");
+        });
+        proc.stderr?.on("data", (chunk: Buffer) => {
+          stderr += chunk.toString("utf-8");
+        });
+        proc.on("close", () => {
+          resolve({ stdout, stderr });
+        });
+      },
+    );
+
+    expect(result.stderr).toContain("Warning: Input is empty");
+    expect(result.stdout).toContain("<!DOCTYPE html");
+  });
 });

@@ -33,6 +33,10 @@ cli
       process.exit(1);
     }
 
+    if (!markdown.trim()) {
+      console.warn("Warning: Input is empty. Generated HTML will be empty.");
+    }
+
     const { html } = await renderMarkdown({
       markdownContent: markdown,
       prettyOutput: pretty,
