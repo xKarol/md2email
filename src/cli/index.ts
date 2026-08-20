@@ -22,15 +22,15 @@ cli
 
     if (input) {
       markdown = readFileSync(input, "utf-8");
-    } else if (options.stdin || !process.stdin.isTTY) {
+    } else if (options.stdin || process.stdin.isTTY === false) {
       const chunks: Buffer[] = [];
       for await (const chunk of process.stdin) {
         chunks.push(chunk);
       }
       markdown = Buffer.concat(chunks).toString("utf-8");
     } else {
-      console.error("Error: No input provided. Use --help for usage.");
-      process.exit(1);
+      cli.outputHelp();
+      process.exit(0);
     }
 
     if (!markdown.trim()) {
