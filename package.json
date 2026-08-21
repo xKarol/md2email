@@ -43,7 +43,7 @@
   "scripts": {
     "md2email": "bun run src/cli/index.ts",
     "dev": "bun run --watch src/dev/index.ts",
-    "build": "rm -rf dist && bun build src/index.ts --outdir dist --target node && bun build src/cli/index.ts --outfile dist/cli.js --target node && bunx tsc -p tsconfig.build.json",
+    "build": "rm -rf dist && tsup",
     "lint": "biome lint .",
     "format": "biome format .",
     "format:fix": "biome format --write .",
@@ -62,7 +62,8 @@
     "lefthook": "^2.1.10",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "typescript": "^7"
+    "tsup": "^8.5.1",
+    "typescript": "^5"
   },
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",
