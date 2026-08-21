@@ -115,4 +115,65 @@ const x = 1;
     expect(html).toContain("Link");
     expect(html).toContain("Image");
   });
+
+  test("renders preview text", async () => {
+    const { html } = await renderMarkdown({
+      markdownContent: "Hello world",
+      preview: "Sneak peek preview",
+    });
+    expect(html).toContain("Sneak peek preview");
+  });
+
+  test("renders custom html lang attribute", async () => {
+    const { html } = await renderMarkdown({
+      markdownContent: "Cześć",
+      lang: "pl",
+    });
+    expect(html).toContain('lang="pl"');
+  });
+
+  test("applies custom markdown styles and merges with default image styles", async () => {
+    const { html } = await renderMarkdown({
+      markdownContent:
+        "# Custom Header\n\n![img](https://example.com/test.png)",
+      styles: {
+        h1: { color: "rgb(255, 0, 0)" },
+      },
+    });
+    expect(html).toContain("color:rgb(255, 0, 0)");
+    // verifies default image style borderRadius: 10px is retained
+    expect(html).toContain("border-radius:10px");
+  });
+
+  test("allows overriding default image styles", async () => {
+    const { html } = await renderMarkdown({
+      markdownContent: "![img](https://example.com/test.png)",
+      styles: {
+        image: { borderRadius: "0px" },
+      },
+    });
+    expect(html).toContain("border-radius:0px");
+  });
+
+  test("applies markdown container styles", async () => {
+    const { html } = await renderMarkdown({
+      markdownContent: "Paragraph",
+      containerStyles: { padding: "32px" },
+    });
+    expect(html).toContain("padding:32px");
+  });
+
+  test("respects prettyOutput: false", async () => {
+    const { html: prettyHtml } = await renderMarkdown({
+      markdownContent: "# Title\n\nParagraph text",
+      prettyOutput: true,
+    });
+    const { html: rawHtml } = await renderMarkdown({
+      markdownContent: "# Title\n\nParagraph text",
+      prettyOutput: false,
+    });
+    expect(rawHtml).toContain("Title");
+    expect(prettyHtml).toContain("Title");
+    expect(prettyHtml).not.toEqual(rawHtml);
+  });
 });

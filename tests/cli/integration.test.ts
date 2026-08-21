@@ -185,4 +185,40 @@ describe("CLI integration", () => {
     expect(result.stderr).toContain("Warning: Input is empty");
     expect(result.stdout).toContain("<!DOCTYPE html");
   });
+
+  test("accepts input via -i / --input option", async () => {
+    const { stdout, exitCode } = await runCli("-i", "examples/email.md");
+    expect(exitCode).toBe(0);
+    expect(stdout).toContain("<!DOCTYPE html");
+    expect(stdout.length).toBeGreaterThan(100);
+  });
+
+  test("reads from stdin with --json", async () => {
+    const proc = execFile("bun", ["run", CLI_PATH, "--stdin", "--json"], {
+      maxBuffer: 1024 * 1024,
+    });
+
+    proc.stdin?.write("# Stdin JSON test\n");
+    proc.stdin?.end();
+
+    const result = await new Promise<{ stdout: string; stderr: string }>(
+      (resolve) => {
+        let stdout = "";
+        let stderr = "";
+        proc.stdout?.on("data", (chunk: Buffer) => {
+          stdout += chunk.toString("utf-8");
+        });
+        proc.stderr?.on("data", (chunk: Buffer) => {
+          stderr += chunk.toString("utf-8");
+        });
+        proc.on("close", () => {
+          resolve({ stdout, stderr });
+        });
+      },
+    );
+
+    const parsed = JSON.parse(result.stdout);
+    expect(parsed.html).toContain("Stdin JSON test");
+    expect(parsed.html).toContain("<!DOCTYPE html");
+  });
 });
