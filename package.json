@@ -50,6 +50,9 @@
     "check:fix": "biome check --write .",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
+    "release": "bun --env-file=.env semantic-release --no-ci",
+    "release:dry": "bun --env-file=.env semantic-release --no-ci --dry-run",
+    "postrelease": "git fetch origin main:refs/remotes/origin/main --no-tags || true",
     "prepack": "bun run build",
     "prepare": "lefthook install"
   },
@@ -61,6 +64,7 @@
     "lefthook": "^2.1.10",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
+    "semantic-release": "^25.0.2",
     "tsup": "^8.5.1",
     "typescript": "^5"
   },
