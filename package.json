@@ -72,7 +72,6 @@
   "dependencies": {
     "@react-email/components": "^1.0.12",
     "@react-email/render": "^2.1.0",
-    "cac": "^7.0.0",
-    "tailwindcss": "^4.3.3"
+    "cac": "^7.0.0"
   }
 }
