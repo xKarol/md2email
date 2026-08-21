@@ -132,7 +132,11 @@ describe("CLI integration", () => {
   });
 
   test("--lang sets HTML lang attribute", async () => {
-    const { stdout, exitCode } = await runCli("--lang", "pl", "examples/email.md");
+    const { stdout, exitCode } = await runCli(
+      "--lang",
+      "pl",
+      "examples/email.md",
+    );
     expect(exitCode).toBe(0);
     expect(stdout).toContain('lang="pl"');
   });
