@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 import { readFileSync } from "node:fs";
 import cac from "cac";
 import { renderMarkdown } from "~/core/render-markdown";
