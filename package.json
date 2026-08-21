@@ -1,13 +1,12 @@
 {
   "name": "md2email",
   "version": "0.1.0",
-  "description": "Convert Markdown into email-safe HTML powered by React Email and Tailwind CSS",
+  "description": "Convert Markdown into email-safe HTML powered by React Email",
   "keywords": [
     "markdown",
     "email",
     "html",
     "react-email",
-    "tailwindcss",
     "cli"
   ],
   "license": "MIT",
