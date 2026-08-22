@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 
 const execFileAsync = promisify(execFile);
 const CLI_PATH = resolve(__dirname, "../../src/cli/index.ts");
+const EMPTY_MD_PATH = resolve(__dirname, "./fixtures/empty.md");
 
 function runCli(
   ...args: string[]
@@ -148,13 +149,13 @@ describe("CLI integration", () => {
   });
 
   test("handles empty markdown file", async () => {
-    const { stdout, exitCode } = await runCli("examples/empty.md");
+    const { stdout, exitCode } = await runCli(EMPTY_MD_PATH);
     expect(exitCode).toBe(0);
     expect(stdout).toContain("<!DOCTYPE html");
   });
 
   test("warns on empty markdown file", async () => {
-    const { stderr, exitCode } = await runCli("examples/empty.md");
+    const { stderr, exitCode } = await runCli(EMPTY_MD_PATH);
     expect(exitCode).toBe(0);
     expect(stderr).toContain("Warning: Input is empty");
   });
