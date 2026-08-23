@@ -21,6 +21,7 @@
 - **CLI included**: read from a file, stdin, or pipe; write to stdout or a file
 - **Pretty or compact output**: toggle formatted HTML for readability or minimal bytes
 - **JSON output mode**: machine-friendly `{ html }` envelope for pipeline integration
+- **Plain-text alternative**: opt into a plain-text version alongside the HTML
 
 ## Getting Started
 
@@ -76,6 +77,9 @@ md2email email.md --no-pretty
 
 # Output as JSON { html: "..." }
 md2email email.md --json
+
+# Output as JSON with both HTML and plain text
+md2email email.md --json --plain-text
 ```
 
 #### All CLI options
@@ -88,6 +92,7 @@ md2email email.md --json
 | `--stdin` | Read Markdown from stdin |
 | `--no-pretty` | Disable HTML formatting (produces compact output) |
 | `--json` | Wrap output in a `{ html }` JSON object |
+| `--plain-text` | Include plain text in JSON output (requires `--json`) |
 | `--preview <text>` | Email preview / preheader text |
 | `--lang <code>` | `lang` attribute on the `<html>` tag (e.g. `en`, `pl`) |
 | `--help` | Show help |
@@ -98,13 +103,15 @@ md2email email.md --json
 ```typescript
 import { renderMarkdown } from "md2email";
 
-const { html } = await renderMarkdown({
+const { html, plainText } = await renderMarkdown({
   markdownContent: "# Hello World\n\nThis is **bold**.",
   preview: "Read the latest updates",
   lang: "en",
+  plainText: true,
 });
 
 console.log(html); // Full, email-safe HTML document
+console.log(plainText); // Plain-text version (only present with plainText: true)
 ```
 
 #### `renderMarkdown(options)`
@@ -117,8 +124,9 @@ console.log(html); // Full, email-safe HTML document
 | `styles` | `MarkdownStyles` | `{}` | Per-element style overrides (e.g. `{ image: { borderRadius: 0 } }`) |
 | `containerStyles` | `React.CSSProperties` | `{}` | Styles applied to the Markdown container element |
 | `prettyOutput` | `boolean` | `true` | Pretty-print the HTML output |
+| `plainText` | `boolean` | `false` | Also generate a plain-text version; the result includes `plainText` alongside `html` |
 
-**Returns:** `Promise<{ html: string }>`
+**Returns:** `Promise<{ html: string; plainText?: string }>`
 
 ## Examples
 
