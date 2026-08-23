@@ -13,10 +13,13 @@ cli
   .option("--stdin", "Read from stdin")
   .option("--no-pretty", "Disable HTML formatting")
   .option("--json", "Output as JSON")
+  .option("--plain-text", "Include plain text in JSON output (requires --json)")
   .option("--preview <text>", "Email preview text")
   .option("--lang <code>", "HTML lang attribute (e.g. pl, en, de)")
   .action(async (file, options) => {
-    const input = options.input ?? file;
+    const swallowedFile =
+      typeof options.plainText === "string" ? options.plainText : undefined;
+    const input = options.input ?? swallowedFile ?? file;
     const pretty = options.pretty ?? true;
 
     let markdown: string;
@@ -38,14 +41,24 @@ cli
       console.warn("Warning: Input is empty. Generated HTML will be empty.");
     }
 
-    const { html } = await renderMarkdown({
+    if (options.plainText && !options.json) {
+      console.warn("Warning: --plain-text requires --json. Ignoring.");
+    }
+
+    const { html, plainText } = await renderMarkdown({
       markdownContent: markdown,
       prettyOutput: pretty,
       preview: options.preview,
       lang: options.lang,
+      plainText: Boolean(options.plainText && options.json),
     });
 
-    const output = options.json ? JSON.stringify({ html }) : html;
+    const payload: Record<string, string> = { html };
+    if (plainText !== undefined) {
+      payload.plainText = plainText;
+    }
+
+    const output = options.json ? JSON.stringify(payload) : html;
 
     if (options.output) {
       const { writeFileSync } = await import("node:fs");

@@ -222,4 +222,28 @@ describe("CLI integration", () => {
     expect(parsed.html).toContain("Stdin JSON test");
     expect(parsed.html).toContain("<!DOCTYPE html");
   });
+
+  test("--json --plain-text includes plainText field", async () => {
+    const { stdout, exitCode } = await runCli(
+      "--json",
+      "--plain-text",
+      "examples/email.md",
+    );
+    expect(exitCode).toBe(0);
+    const parsed = JSON.parse(stdout);
+    expect(parsed.html).toContain("<!DOCTYPE html");
+    expect(typeof parsed.plainText).toBe("string");
+    expect(parsed.plainText.length).toBeGreaterThan(0);
+    expect(parsed.plainText).not.toContain("<");
+  });
+
+  test("--plain-text without --json warns and outputs HTML", async () => {
+    const { stdout, stderr, exitCode } = await runCli(
+      "--plain-text",
+      "examples/email.md",
+    );
+    expect(exitCode).toBe(0);
+    expect(stderr).toContain("Warning: --plain-text requires --json");
+    expect(stdout).toContain("<!DOCTYPE html");
+  });
 });
