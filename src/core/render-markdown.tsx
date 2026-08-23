@@ -1,5 +1,5 @@
 import { Markdown } from "@react-email/components";
-import { pretty, render } from "@react-email/render";
+import { render } from "@react-email/render";
 import { EmailWrapper } from "~/core/wrapper";
 
 type MarkdownStyles = {
@@ -13,10 +13,12 @@ export type RenderMarkdownOptions = {
   styles?: MarkdownStyles;
   containerStyles?: React.CSSProperties;
   prettyOutput?: boolean;
+  plainText?: boolean;
 };
 
 export type RenderMarkdownResult = {
   html: string;
+  plainText?: string;
 };
 
 export async function renderMarkdown(
@@ -29,6 +31,7 @@ export async function renderMarkdown(
     styles = {},
     containerStyles = {},
     prettyOutput = true,
+    plainText = false,
   } = options;
 
   const mergedStyles: MarkdownStyles = {
@@ -42,7 +45,7 @@ export async function renderMarkdown(
     ...styles,
   };
 
-  const rawHtml = await render(
+  const buildEmail = () => (
     <EmailWrapper preview={preview} lang={lang}>
       <Markdown
         markdownCustomStyles={mergedStyles}
@@ -50,9 +53,22 @@ export async function renderMarkdown(
       >
         {markdownContent}
       </Markdown>
-    </EmailWrapper>,
+    </EmailWrapper>
   );
 
-  const html = prettyOutput ? await pretty(rawHtml) : rawHtml;
-  return { html };
+  const html = await render(buildEmail(), {
+    plainText: false,
+    pretty: prettyOutput,
+  });
+
+  if (!plainText) {
+    return { html };
+  }
+
+  const text = await render(buildEmail(), {
+    plainText: true,
+    pretty: prettyOutput,
+  });
+
+  return { html, plainText: text };
 }

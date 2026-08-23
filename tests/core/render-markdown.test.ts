@@ -176,4 +176,24 @@ const x = 1;
     expect(prettyHtml).toContain("Title");
     expect(prettyHtml).not.toEqual(rawHtml);
   });
+
+  test("returns html only by default", async () => {
+    const result = await renderMarkdown({ markdownContent: "# Hello" });
+    expect(result.html).toContain("<!DOCTYPE html");
+    expect(result.html).toContain("<h1");
+    expect(result.plainText).toBeUndefined();
+  });
+
+  test("returns html and plainText when plainText is true", async () => {
+    const result = await renderMarkdown({
+      markdownContent: "# Hello\n\nBody text",
+      plainText: true,
+    });
+    expect(result.html).toContain("<!DOCTYPE html");
+    expect(result.html).toContain("<h1");
+    expect(typeof result.plainText).toBe("string");
+    expect(result.plainText!.length).toBeGreaterThan(0);
+    expect(result.plainText!).not.toContain("<");
+    expect(result.plainText!).toContain("Body text");
+  });
 });
