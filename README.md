@@ -81,6 +81,10 @@ md2email email.md --json
 
 # Output as JSON with both HTML and plain text
 md2email email.md --json --plain-text
+
+# Apply per-element Tailwind styles (inline JSON or a JSON file)
+md2email email.md --styles '{"h1":"text-[32px] font-bold","p":"text-slate-600"}'
+md2email email.md --styles-file ./styles.json --container-class "px-6 py-8"
 ```
 
 #### All CLI options
@@ -96,8 +100,14 @@ md2email email.md --json --plain-text
 | `--plain-text` | Include plain text in JSON output (requires `--json`) |
 | `--preview <text>` | Email preview / preheader text |
 | `--lang <code>` | `lang` attribute on the `<html>` tag (e.g. `en`, `pl`) |
+| `--styles <json>` | Per-element Tailwind styles as a JSON object with string values (e.g. `{"h1":"font-bold"}`) |
+| `--styles-file <path>` | Path to a JSON file with per-element Tailwind styles (string values only) |
+| `--container-class <classes>` | Tailwind classes applied to the Markdown container element |
 | `--help` | Show help |
 | `--version` | Show version |
+
+> [!NOTE]
+> CLI styles accept Tailwind class strings only. `--styles` and `--styles-file` cannot be used together, and invalid JSON, unknown Markdown elements, or non-string values are rejected with an error. Render-prop styles (functions) are available only through the programmatic API — see [Render-prop styles](#render-prop-styles).
 
 ### Programmatic API
 
