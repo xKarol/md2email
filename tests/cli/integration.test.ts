@@ -246,4 +246,81 @@ describe("CLI integration", () => {
     expect(stderr).toContain("Warning: --plain-text requires --json");
     expect(stdout).toContain("<!DOCTYPE html");
   });
+
+  test("--styles applies per-element Tailwind classes", async () => {
+    const { stdout, exitCode } = await runCli(
+      "--styles",
+      JSON.stringify({ h1: "text-[32px] text-[#ff0000]" }),
+      "examples/email.md",
+    );
+    expect(exitCode).toBe(0);
+    expect(stdout).toContain("font-size:32px");
+    expect(stdout).toContain("color:rgb(255,0,0)");
+  });
+
+  test("--styles-file applies per-element Tailwind classes", async () => {
+    const stylesPath = resolve(__dirname, "./fixtures/styles.json");
+    const { stdout, exitCode } = await runCli(
+      "--styles-file",
+      stylesPath,
+      "examples/email.md",
+    );
+    expect(exitCode).toBe(0);
+    expect(stdout).toContain("color:rgb(0,255,0)");
+  });
+
+  test("--container-class applies Tailwind classes to the container", async () => {
+    const { stdout, exitCode } = await runCli(
+      "--container-class",
+      "px-[123px]",
+      "examples/email.md",
+    );
+    expect(exitCode).toBe(0);
+    expect(stdout).toContain("padding-left:123px");
+  });
+
+  test("--styles rejects invalid JSON", async () => {
+    const { stderr, exitCode } = await runCli(
+      "--styles",
+      "not-json",
+      "examples/email.md",
+    );
+    expect(exitCode).not.toBe(0);
+    expect(stderr).toContain("Invalid JSON");
+  });
+
+  test("--styles rejects unknown Markdown elements", async () => {
+    const { stderr, exitCode } = await runCli(
+      "--styles",
+      JSON.stringify({ h7: "font-bold" }),
+      "examples/email.md",
+    );
+    expect(exitCode).not.toBe(0);
+    expect(stderr).toContain('Unknown Markdown element "h7"');
+  });
+
+  test("--styles rejects non-string style values", async () => {
+    const { stderr, exitCode } = await runCli(
+      "--styles",
+      JSON.stringify({ h1: 123 }),
+      "examples/email.md",
+    );
+    expect(exitCode).not.toBe(0);
+    expect(stderr).toContain("must be a string");
+  });
+
+  test("--styles and --styles-file cannot be used together", async () => {
+    const stylesPath = resolve(__dirname, "./fixtures/styles.json");
+    const { stderr, exitCode } = await runCli(
+      "--styles",
+      JSON.stringify({ h1: "font-bold" }),
+      "--styles-file",
+      stylesPath,
+      "examples/email.md",
+    );
+    expect(exitCode).not.toBe(0);
+    expect(stderr).toContain(
+      "--styles and --styles-file cannot be used together",
+    );
+  });
 });
