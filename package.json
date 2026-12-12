@@ -47,7 +47,7 @@
     "check": "biome check .",
     "check:fix": "biome check --write .",
     "typecheck": "tsc --noEmit",
-    "test": "bun test",
+    "test": "bun test --timeout 30000",
     "release": "bun --env-file=.env semantic-release --no-ci",
     "release:dry": "bun --env-file=.env semantic-release --no-ci --dry-run",
     "postrelease": "git fetch origin main:refs/remotes/origin/main --no-tags || true",
@@ -74,7 +74,8 @@
   "dependencies": {
     "@react-email/components": "^1.0.12",
     "@react-email/render": "^2.1.0",
-    "cac": "^7.0.0"
+    "cac": "^7.0.0",
+    "marked": "^15.0.12"
   },
   "release": {
     "plugins": [

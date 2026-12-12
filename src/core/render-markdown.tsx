@@ -1,17 +1,14 @@
-import { Markdown } from "@react-email/components";
 import { render } from "@react-email/render";
+import { renderMarkdownContent, resolveMarkdownStyles } from "~/core/markdown";
+import type { MarkdownStyles } from "~/core/styles";
 import { EmailWrapper } from "~/core/wrapper";
-
-type MarkdownStyles = {
-  [key: string]: React.CSSProperties;
-};
 
 export type RenderMarkdownOptions = {
   markdownContent: string;
   preview?: string;
   lang?: string;
   styles?: MarkdownStyles;
-  containerStyles?: React.CSSProperties;
+  containerClassName?: string;
   prettyOutput?: boolean;
   plainText?: boolean;
 };
@@ -29,30 +26,17 @@ export async function renderMarkdown(
     preview,
     lang,
     styles = {},
-    containerStyles = {},
+    containerClassName,
     prettyOutput = true,
     plainText = false,
   } = options;
 
-  const mergedStyles: MarkdownStyles = {
-    image: {
-      display: "block",
-      width: "100%",
-      height: "auto",
-      objectFit: "contain",
-      borderRadius: "10px",
-    },
-    ...styles,
-  };
+  const classNames = resolveMarkdownStyles(styles);
+  const content = renderMarkdownContent(markdownContent, classNames);
 
   const buildEmail = () => (
     <EmailWrapper preview={preview} lang={lang}>
-      <Markdown
-        markdownCustomStyles={mergedStyles}
-        markdownContainerStyles={containerStyles}
-      >
-        {markdownContent}
-      </Markdown>
+      <div className={containerClassName}>{content}</div>
     </EmailWrapper>
   );
 

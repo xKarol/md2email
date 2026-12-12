@@ -17,6 +17,7 @@
 - **Inter font**: automatically embedded via `@font-face` with Helvetica/Arial fallbacks
 - **Responsive container**: centered, max-580px layout that adapts to any screen
 - **Preview text**: set the snippet shown in inbox previews with a single flag
+- **Per-element styles**: override the default look of any Markdown element with Tailwind classes
 - **Programmatic API**: import `renderMarkdown` directly in your Node.js or Bun project
 - **CLI included**: read from a file, stdin, or pipe; write to stdout or a file
 - **Pretty or compact output**: toggle formatted HTML for readability or minimal bytes
@@ -121,12 +122,89 @@ console.log(plainText); // Plain-text version (only present with plainText: true
 | `markdownContent` | `string` | `undefined` | Markdown source to render |
 | `preview` | `string` | `undefined` | Email preview / preheader text |
 | `lang` | `string` | `undefined` | `lang` attribute on the `<html>` element |
-| `styles` | `MarkdownStyles` | `{}` | Per-element style overrides (e.g. `{ image: { borderRadius: 0 } }`) |
-| `containerStyles` | `React.CSSProperties` | `{}` | Styles applied to the Markdown container element |
+| `styles` | `MarkdownStyles` | `{}` | Per-element style overrides — a Tailwind class string (e.g. `{ h1: "text-4xl font-bold" }`) or a render-prop (see [Render-prop styles](#render-prop-styles)) |
+| `containerClassName` | `string` | `undefined` | Tailwind classes applied to the Markdown container element |
 | `prettyOutput` | `boolean` | `true` | Pretty-print the HTML output |
 | `plainText` | `boolean` | `false` | Also generate a plain-text version; the result includes `plainText` alongside `html` |
 
 **Returns:** `Promise<{ html: string; plainText?: string }>`
+
+#### Custom styles
+
+Every Markdown element can be styled with Tailwind classes, and most have a default set. Pass
+`styles` to override them per element — your classes are applied after the defaults, so they win
+for the same CSS property while the remaining defaults stay in place.
+
+```typescript
+import { renderMarkdown } from "md2email";
+
+const { html } = await renderMarkdown({
+  markdownContent: "# Hello World\n\nThis is **bold**.",
+  styles: {
+    h1: "text-[32px] font-bold tracking-tight text-[#0f172a]",
+    p: "text-[15px] leading-relaxed text-slate-600",
+    a: "text-[#0f172a] underline",
+    img: "rounded-none border border-slate-200",
+    blockquote: "border-l-[4px] border-slate-300 bg-slate-50 p-4 text-slate-600",
+  },
+  containerClassName: "px-6 py-8",
+});
+```
+
+| Key | Element |
+| --- | --- |
+| `h1` – `h6` | Headings |
+| `p` | Paragraphs |
+| `a` | Links |
+| `ul`, `ol`, `li` | Lists |
+| `blockquote` | Block quotes |
+| `pre` | Code blocks |
+| `code` | Inline code |
+| `img` | Images |
+| `hr` | Thematic breaks |
+| `table`, `thead`, `tbody`, `tr`, `th`, `td` | Tables |
+| `strong`, `em`, `del`, `br` | Inline elements |
+
+`MarkdownStyles` and `MarkdownElement` are exported from the package. Defaults can be overridden
+but not removed — a class that sets the same CSS property as a default always wins.
+
+#### Render-prop styles
+
+When a class string is not enough, any of the keys above accepts a render-prop instead.
+It replaces the default element entirely: the first argument is the rendered content of
+that element (`null` for void elements such as `img`, `br` and `hr`), and the second is a
+`MarkdownStyleContext` with the data parsed from Markdown.
+
+```typescript
+import { renderMarkdown } from "md2email";
+
+const { html } = await renderMarkdown({
+  markdownContent: "| Name | Role |",
+  styles: {
+    td: (content, ctx) => (
+      <td className={ctx.column === 0 ? "w-[28%]" : "flex-1"}>
+        <div className="truncate max-w-[120px]">{content}</div>
+      </td>
+    ),
+  },
+});
+```
+
+| Context field | Applies to | Description |
+| --- | --- | --- |
+| `column`, `row` | `tr`, `th`, `td` | 0-based cell position; `row` counts within `thead`/`tbody` separately |
+| `align` | `th`, `td` | Alignment from the Markdown column markers |
+| `index` | `li` | 0-based position within the list |
+| `href` | `a` | Link destination |
+| `src`, `alt` | `img` | Image source and alt text |
+| `title` | `a`, `img` | Tooltip text |
+| `start` | `ol` | Number the list starts at |
+| `defaultClassName` | every element | The default class string of the element |
+
+A render-prop replaces the default rendering completely, so data comes through the context
+only: an `a` renderer must set `href` itself (plus `target`/`rel` if it wants the default
+external-link behaviour), an `img` renderer must set `src` and `alt`. Use
+`ctx.defaultClassName` to keep the default look while changing the structure.
 
 ## Examples
 
@@ -174,8 +252,8 @@ bun run build
 Markdown string
       │
       ▼
-@react-email/components <Markdown>
-      │   renders to React element tree
+marked lexer → React element tree (one element per Markdown node)
+      │
       ▼
 EmailWrapper (Html → Head → Font → Tailwind → Body → Container)
       │   compiled by @react-email/render
@@ -186,7 +264,13 @@ Raw HTML string
 Email-safe HTML document
 ```
 
-1. Your Markdown is fed into React Email's `<Markdown>` component, which converts it to an email-safe React element tree.
+1. Your Markdown is lexed by [`marked`](https://marked.js.org), and every token is turned into a real React element (`<h1>`, `<p>`, `<a>`, …) that carries the Tailwind classes configured for that element.
 2. The tree is wrapped in `EmailWrapper`: a full email shell that embeds the Inter font via `@font-face`, applies Tailwind utility classes compiled to inline styles, and centers the content in a max-580px container.
 3. `@react-email/render` serializes the React tree to a raw HTML string.
 4. Optionally, the output is pretty-printed with `@react-email/render`'s `pretty` helper.
+
+> [!NOTE]
+> Raw HTML written in the Markdown is passed through verbatim. Because it bypasses the React
+> tree, Tailwind classes inside raw HTML are not compiled to inline styles — use inline `style`
+> attributes there. The raw HTML is never restyled by `styles`, and links inside it are emitted
+> without `target="_blank"`.
