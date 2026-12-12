@@ -8,6 +8,7 @@
         "@react-email/components": "^1.0.12",
         "@react-email/render": "^2.1.0",
         "cac": "^7.0.0",
+        "marked": "^15.0.12",
       },
       "devDependencies": {
         "@biomejs/biome": "^2.5.9",
