@@ -1,6 +1,6 @@
 {
   "name": "md2email",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Convert Markdown into email-safe HTML powered by React Email",
   "keywords": [
     "markdown",
